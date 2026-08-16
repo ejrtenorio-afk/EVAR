@@ -38,6 +38,8 @@ export function DeviceResults({ evaluations }: { evaluations: DeviceEvaluation[]
             </div>
           </summary>
 
+          {ev.device.safetyAlert && <p className="safety-alert">🛑 {ev.device.safetyAlert}</p>}
+
           {ev.device.dataConfidenceNote && (
             <p className="confidence-note">⚠ {ev.device.dataConfidenceNote}</p>
           )}

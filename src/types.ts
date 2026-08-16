@@ -47,19 +47,33 @@ export const BLANK_PATIENT: PatientMeasurements = {
 };
 
 /** IFU-derived anatomical eligibility criteria for a single device. */
+export interface NeckLengthAngleTier {
+  minNeckLengthMm: number;
+  infrarenalAngleMaxDeg: number;
+  suprarenalAngleMaxDeg: number | null;
+}
+
 export interface DeviceCriteria {
   neckDiameterMinMm: number;
   neckDiameterMaxMm: number;
   neckLengthMinMm: number;
   infrarenalAngleMaxDeg: number | null;
   suprarenalAngleMaxDeg: number | null;
+  /**
+   * Some IFUs permit greater angulation as neck length increases (e.g. Endurant II/IIs,
+   * Ovation Alto). When present, this overrides the flat infrarenalAngleMaxDeg/
+   * suprarenalAngleMaxDeg above for evaluation — those flat fields still show the most
+   * permissive tier for reference. Sorted ascending by minNeckLengthMm.
+   */
+  neckLengthAngleTiers: NeckLengthAngleTier[] | null;
   neckCalcificationThrombusMax: CalcificationThrombusLevel | null;
   iliacSealDiameterMinMm: number;
   iliacSealDiameterMaxMm: number;
   iliacSealLengthMinMm: number;
-  accessVesselMinDiameterMm: number;
+  accessVesselMinDiameterMm: number | null;
   accessVesselMinDiameterNotes: string | null;
-  percutaneousAccessCleared: boolean;
+  /** null when clearance status could not be confirmed. */
+  percutaneousAccessCleared: boolean | null;
   tortuosityNotes: string | null;
 }
 
@@ -79,6 +93,8 @@ export interface Device {
   notes: string | null;
   /** Free-text confidence note when a value could not be fully verified from a primary source. */
   dataConfidenceNote: string | null;
+  /** Prominent safety/regulatory flag (e.g. FDA safety communication), shown distinctly from the confidence note. */
+  safetyAlert: string | null;
 }
 
 export type CriterionStatus = "pass" | "fail" | "borderline" | "unknown";

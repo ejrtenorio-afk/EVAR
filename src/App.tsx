@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { PatientForm } from "./components/PatientForm";
 import { DeviceResults } from "./components/DeviceResults";
-import { DEVICES } from "./data/devices";
+import { DEVICES, DISCONTINUED_DEVICES } from "./data/devices";
 import { BLANK_PATIENT, type PatientMeasurements } from "./types";
 import { evaluateAllDevices } from "./lib/evaluate";
 import "./App.css";
@@ -54,9 +54,20 @@ function App() {
 
       <footer className="app-footer">
         <p>
-          Device criteria are compiled from manufacturer IFU documents and FDA summary safety/effectiveness data.
-          Always confirm against the current, device-specific IFU revision.
+          Device criteria are compiled from manufacturer IFU documents and FDA summary safety/effectiveness data via
+          automated research, and have not been independently verified against every primary source. Always confirm
+          against the current, device-specific IFU revision before clinical use.
         </p>
+        <details className="discontinued-list">
+          <summary>Devices considered but excluded as no longer commercially available in the US ({DISCONTINUED_DEVICES.length})</summary>
+          <ul>
+            {DISCONTINUED_DEVICES.map((d) => (
+              <li key={d.name}>
+                <strong>{d.name}:</strong> {d.note}
+              </li>
+            ))}
+          </ul>
+        </details>
       </footer>
     </div>
   );

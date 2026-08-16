@@ -38,6 +38,34 @@ function numericRangeResult(
   };
 }
 
+function resolveAngleLimits(
+  c: Device["criteria"],
+  neckLengthMm: number | null
+): { infrarenalAngleMaxDeg: number | null; suprarenalAngleMaxDeg: number | null; tierNote: string | null } {
+  const tiers = c.neckLengthAngleTiers;
+  if (!tiers || tiers.length === 0) {
+    return { infrarenalAngleMaxDeg: c.infrarenalAngleMaxDeg, suprarenalAngleMaxDeg: c.suprarenalAngleMaxDeg, tierNote: null };
+  }
+  if (neckLengthMm === null) {
+    return { infrarenalAngleMaxDeg: null, suprarenalAngleMaxDeg: null, tierNote: "Neck length required to determine the applicable IFU angulation tier" };
+  }
+  const sorted = [...tiers].sort((a, b) => a.minNeckLengthMm - b.minNeckLengthMm);
+  const applicable = [...sorted].reverse().find((t) => neckLengthMm >= t.minNeckLengthMm);
+  if (!applicable) {
+    const smallest = sorted[0];
+    return {
+      infrarenalAngleMaxDeg: smallest.infrarenalAngleMaxDeg,
+      suprarenalAngleMaxDeg: smallest.suprarenalAngleMaxDeg,
+      tierNote: `Neck length is below the shortest IFU angulation tier (${smallest.minNeckLengthMm} mm); showing the most conservative tier`,
+    };
+  }
+  return {
+    infrarenalAngleMaxDeg: applicable.infrarenalAngleMaxDeg,
+    suprarenalAngleMaxDeg: applicable.suprarenalAngleMaxDeg,
+    tierNote: `IFU tier applied for neck length ≥ ${applicable.minNeckLengthMm} mm`,
+  };
+}
+
 function maxOnlyResult(
   key: string,
   label: string,
@@ -90,12 +118,27 @@ export function evaluateDevice(device: Device, p: PatientMeasurements): DeviceEv
     });
   }
 
-  results.push(
-    maxOnlyResult("infrarenalAngle", "Infrarenal neck angulation", p.infrarenalAngleDeg, c.infrarenalAngleMaxDeg, "°")
+  const angleLimits = resolveAngleLimits(c, p.neckLengthMm);
+  const infrarenalResult = maxOnlyResult(
+    "infrarenalAngle",
+    "Infrarenal neck angulation",
+    p.infrarenalAngleDeg,
+    angleLimits.infrarenalAngleMaxDeg,
+    "°"
   );
-  results.push(
-    maxOnlyResult("suprarenalAngle", "Suprarenal angulation", p.suprarenalAngleDeg, c.suprarenalAngleMaxDeg, "°")
+  const suprarenalResult = maxOnlyResult(
+    "suprarenalAngle",
+    "Suprarenal angulation",
+    p.suprarenalAngleDeg,
+    angleLimits.suprarenalAngleMaxDeg,
+    "°"
   );
+  if (angleLimits.tierNote) {
+    infrarenalResult.detail += ` (${angleLimits.tierNote})`;
+    suprarenalResult.detail += ` (${angleLimits.tierNote})`;
+  }
+  results.push(infrarenalResult);
+  results.push(suprarenalResult);
 
   if (c.neckCalcificationThrombusMax === null) {
     results.push({
@@ -156,7 +199,14 @@ export function evaluateDevice(device: Device, p: PatientMeasurements): DeviceEv
       });
     }
 
-    if (accessDiameter === null) {
+    if (c.accessVesselMinDiameterMm === null) {
+      results.push({
+        key: `${side}AccessVessel`,
+        label: `${sideLabel} access vessel diameter`,
+        status: "unknown",
+        detail: c.accessVesselMinDiameterNotes ?? "Not specified by device IFU",
+      });
+    } else if (accessDiameter === null) {
       results.push({
         key: `${side}AccessVessel`,
         label: `${sideLabel} access vessel diameter`,
@@ -205,14 +255,19 @@ export function evaluateDevice(device: Device, p: PatientMeasurements): DeviceEv
   }
 
   if (p.percutaneousAccessDesired) {
-    results.push({
-      key: "percutaneousAccess",
-      label: "Percutaneous access",
-      status: c.percutaneousAccessCleared ? "pass" : "borderline",
-      detail: c.percutaneousAccessCleared
-        ? "Percutaneous (pre-close) access is cleared per IFU/device labeling."
-        : "Percutaneous access clearance not confirmed for this device — verify current IFU.",
-    });
+    let status: CriterionResult["status"];
+    let detail: string;
+    if (c.percutaneousAccessCleared === true) {
+      status = "pass";
+      detail = "Percutaneous (pre-close) access is cleared per IFU/device labeling.";
+    } else if (c.percutaneousAccessCleared === false) {
+      status = "borderline";
+      detail = "Percutaneous access does not appear to be cleared for this device — verify current IFU.";
+    } else {
+      status = "unknown";
+      detail = "Percutaneous access clearance could not be confirmed during research — verify current IFU.";
+    }
+    results.push({ key: "percutaneousAccess", label: "Percutaneous access", status, detail });
   }
 
   const failCount = results.filter((r) => r.status === "fail").length;
