@@ -1,0 +1,65 @@
+import { useMemo, useState } from "react";
+import { PatientForm } from "./components/PatientForm";
+import { DeviceResults } from "./components/DeviceResults";
+import { DEVICES } from "./data/devices";
+import { BLANK_PATIENT, type PatientMeasurements } from "./types";
+import { evaluateAllDevices } from "./lib/evaluate";
+import "./App.css";
+
+function App() {
+  const [patient, setPatient] = useState<PatientMeasurements>(BLANK_PATIENT);
+
+  const evaluations = useMemo(() => evaluateAllDevices(DEVICES, patient), [patient]);
+  const enteredFieldCount = useMemo(
+    () => Object.values(patient).filter((v) => v !== null && v !== false && v !== "unknown").length,
+    [patient]
+  );
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <h1>EVAR Device Planner</h1>
+        <p className="subtitle">
+          Compare patient aortoiliac anatomy against FDA-cleared IFU criteria for standard infrarenal endovascular
+          aneurysm repair (EVAR) devices marketed in the United States.
+        </p>
+      </header>
+
+      <div className="disclaimer" role="note">
+        <strong>Not a substitute for clinical judgment.</strong> This tool is an educational/planning aid only.
+        Device eligibility must be confirmed against the manufacturer's current Instructions for Use, CT-based
+        3D center-lumen-line measurements, and the treating physician's judgment. Verify all figures against the
+        current IFU before use in patient care.
+      </div>
+
+      <main className="app-main">
+        <section className="panel patient-panel">
+          <h2>Patient anatomy</h2>
+          <p className="panel-hint">
+            Enter measurements from center-lumen-line CTA reconstruction where possible ({enteredFieldCount}{" "}
+            field{enteredFieldCount === 1 ? "" : "s"} entered).
+          </p>
+          <PatientForm value={patient} onChange={setPatient} />
+        </section>
+
+        <section className="panel results-panel">
+          <h2>Device eligibility</h2>
+          <p className="panel-hint">
+            {evaluations.filter((e) => e.overallStatus === "eligible").length} of {evaluations.length} device
+            {evaluations.length === 1 ? "" : "s"} currently within IFU criteria.
+          </p>
+          <DeviceResults evaluations={evaluations} />
+        </section>
+      </main>
+
+      <footer className="app-footer">
+        <p>
+          Device criteria are compiled from manufacturer IFU documents and FDA summary safety/effectiveness data.
+          Always confirm against the current, device-specific IFU revision.
+        </p>
+      </footer>
+    </div>
+  );
+}
+
+export default App;

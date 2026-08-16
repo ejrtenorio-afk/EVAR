@@ -1,0 +1,339 @@
+.app-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.app-header h1 {
+  font-size: 28px;
+  letter-spacing: -0.3px;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+.disclaimer {
+  border: 1px solid var(--borderline);
+  background: var(--borderline-bg);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.disclaimer strong {
+  color: var(--text-h);
+}
+
+.app-main {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.patient-panel {
+  position: sticky;
+  top: 20px;
+}
+
+@media (max-width: 900px) {
+  .patient-panel {
+    position: static;
+  }
+}
+
+.panel h2 {
+  font-size: 17px;
+}
+
+.panel-hint {
+  margin: 4px 0 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Patient form */
+.patient-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-section h3 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.field-grid.two-col {
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 480px) {
+  .field-grid.two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.field-label {
+  color: var(--text);
+}
+
+.field-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field input[type="number"],
+.field select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 14px;
+}
+
+.field-unit {
+  color: var(--text-muted);
+  font-size: 12px;
+  min-width: 1.4em;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  margin-top: 8px;
+}
+
+.reset-button {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Results */
+.device-results {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.device-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.device-card summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  border-left: 4px solid var(--border);
+}
+
+.device-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.device-card.status-eligible summary {
+  border-left-color: var(--pass);
+}
+.device-card.status-ineligible summary {
+  border-left-color: var(--fail);
+}
+.device-card.status-unknown summary {
+  border-left-color: var(--unknown);
+}
+
+.device-card-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.device-name {
+  font-weight: 600;
+  color: var(--text-h);
+  font-size: 15px;
+}
+
+.device-manufacturer {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.status-pill {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.status-pill.status-eligible {
+  background: var(--pass-bg);
+  color: var(--pass);
+}
+.status-pill.status-ineligible {
+  background: var(--fail-bg);
+  color: var(--fail);
+}
+.status-pill.status-unknown {
+  background: var(--unknown-bg);
+  color: var(--unknown);
+}
+
+.confidence-note {
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--borderline-bg);
+  color: var(--borderline);
+  font-size: 12.5px;
+}
+
+.criteria-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.criterion {
+  display: grid;
+  grid-template-columns: 20px minmax(140px, 220px) 1fr;
+  gap: 8px;
+  align-items: start;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .criterion {
+    grid-template-columns: 20px 1fr;
+  }
+  .criterion-detail {
+    grid-column: 2;
+  }
+}
+
+.criterion-icon {
+  font-weight: 700;
+  text-align: center;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  height: 18px;
+}
+
+.criterion-pass .criterion-icon {
+  background: var(--pass-bg);
+  color: var(--pass);
+}
+.criterion-fail .criterion-icon {
+  background: var(--fail-bg);
+  color: var(--fail);
+}
+.criterion-borderline .criterion-icon {
+  background: var(--borderline-bg);
+  color: var(--borderline);
+}
+.criterion-unknown .criterion-icon {
+  background: var(--unknown-bg);
+  color: var(--unknown);
+}
+
+.criterion-label {
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.criterion-detail {
+  color: var(--text-muted);
+}
+
+.other-criteria,
+.sources {
+  padding: 4px 16px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.other-criteria h4,
+.sources h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+}
+
+.sources a {
+  color: var(--accent);
+}
+
+.empty-state {
+  color: var(--text-muted);
+}
+
+.app-footer {
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
