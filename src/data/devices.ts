@@ -6,15 +6,22 @@ import type { Device } from "../types";
  * secondary clinical literature, via automated web research (see each
  * device's `sources` and `dataConfidenceNote`).
  *
- * IMPORTANT: this dataset was compiled by an AI research pass that could not
- * directly fetch and read every primary-source PDF (network egress to
- * accessdata.fda.gov and several manufacturer domains was blocked in the
- * research environment). Figures are cross-checked across multiple search
- * queries where possible, but every device carries a dataConfidenceNote and
- * several fields note explicit conflicts found between sources. Treat this
- * as a first draft that must be verified against each device's current,
- * primary-source IFU before any clinical use — IFUs are also revised over
- * time, so even a perfectly transcribed figure can go stale.
+ * IMPORTANT: this dataset was compiled by an AI research pass, then refined
+ * by a second, targeted verification pass that re-searched every field
+ * flagged as low-confidence or conflicting in the first pass. Neither pass
+ * could directly fetch and read primary-source PDFs (network egress to
+ * accessdata.fda.gov and several manufacturer domains is blocked in this
+ * research environment) — all figures come from web-search synthesis,
+ * cross-checked across multiple independent queries where possible. The
+ * verification pass corrected several errors (e.g. Endurant II/IIs neck
+ * diameter minimum was wrong at 16 mm, corrected to 19 mm; INCRAFT's neck
+ * length and iliac diameter figures were replaced with better-attested
+ * values) and resolved some but not all flagged conflicts — remaining
+ * uncertainty is documented per device in dataConfidenceNote and
+ * otherCriteria. Treat this as a strong draft that must still be verified
+ * against each device's current, primary-source IFU before any clinical
+ * use — IFUs are also revised over time, so even a perfectly transcribed
+ * figure can go stale.
  *
  * Scope: standard infrarenal, bifurcated / aorto-uni-iliac EVAR devices
  * currently commercially available in the US (compiled August 2026). Does
@@ -47,7 +54,7 @@ export const DEVICES: Device[] = [
     },
     otherCriteria: [
       "GORE IFU uses a single proximal aortic neck angulation measurement (not separate infrarenal/suprarenal angles) — the 60° figure above should be read that way.",
-      "IFU caution language associated with Gore's aortic-neck sealing zone references significant thrombus (≥2 mm thick and/or ≥25% of vessel circumference) as an anatomic risk factor. Research could not confirm whether this specific figure is verbatim from the classic (non-Conformable) EXCLUDER IFU or was found only in Conformable-related material — verify directly.",
+      "Significant thrombus is defined as ≥2 mm thick and/or ≥25% of vessel circumference in the intended aortic-neck seal zone, listed as a key anatomic element that may affect successful exclusion. A follow-up verification search reproduced this figure specifically alongside the classic device's own 60°/15 mm thresholds (rather than only in Conformable-specific material), raising confidence this applies to the classic EXCLUDER — still recommend confirming the exact wording directly.",
     ],
     sources: [
       { label: "Gore Medical — EXCLUDER AAA Endoprosthesis specifications", url: "https://www.goremedical.com/products/excluder/specifications" },
@@ -55,7 +62,7 @@ export const DEVICES: Device[] = [
     ],
     notes: "Commercially available in the US alongside the newer Conformable configuration.",
     dataConfidenceNote:
-      "Moderate confidence: figures corroborated across multiple web searches but not confirmed against the primary IFU PDF text directly (FDA and manufacturer domains were unreachable during automated research). Verify before clinical use.",
+      "Moderate confidence: figures corroborated across multiple web searches but not confirmed against the primary IFU PDF text directly (FDA and manufacturer domains are unreachable from this research environment). Verify before clinical use.",
     safetyAlert: null,
   },
   {
@@ -100,7 +107,7 @@ export const DEVICES: Device[] = [
     manufacturer: "Medtronic Vascular",
     graftGeneration: "Woven polyester (PET) fabric on a nitinol stent frame with suprarenal fixation barbs. Endurant IIs is a shorter-overall-length variant of the same platform for a short distance between the lowest renal artery and the aortic bifurcation — anatomical IFU criteria are identical to Endurant II.",
     criteria: {
-      neckDiameterMinMm: 16,
+      neckDiameterMinMm: 19,
       neckDiameterMaxMm: 32,
       neckLengthMinMm: 10,
       infrarenalAngleMaxDeg: 75,
@@ -115,22 +122,23 @@ export const DEVICES: Device[] = [
       iliacSealLengthMinMm: 15,
       accessVesselMinDiameterMm: 6.7,
       accessVesselMinDiameterNotes:
-        "Delivery sheath is ~18–20 Fr (approx. 6.0–6.7 mm OD) depending on graft diameter; 6.7 mm shown is the conservative (largest) requirement — confirm against the sizing chart for the specific component.",
+        "Delivery catheter outer diameter is 18 Fr (~6.0 mm) for 23/25/28 mm bifurcated grafts and 20 Fr (~6.7 mm) for 32/36 mm grafts; iliac extensions range 14–18 Fr. 6.7 mm shown is the conservative (largest) requirement — confirm against the sizing sheet for the specific component.",
       percutaneousAccessCleared: true,
       tortuosityNotes: "No specific numeric tortuosity index was located during research.",
     },
     otherCriteria: [
       "IFU angulation limits are tiered by neck length: length ≥10 mm permits infrarenal angle ≤60° and suprarenal angle ≤45°; length ≥15 mm permits infrarenal angle ≤75° and suprarenal angle ≤60°. This app applies the tier matching the entered neck length automatically.",
       "With the Heli-FX EndoAnchor System used adjunctively, neck length as short as 4 mm may be treated if aortic diameter is 19–32 mm and infrarenal angle ≤45° — not modeled in the automated evaluation above (assumes no EndoAnchors).",
-      "Neck calcification/thrombus limit and an exact access-vessel minimum-diameter figure were not found in sources reviewed.",
+      "The neck (and, per the IFU's general framing, the iliac fixation site) must be free of, or have only \"insignificant,\" calcified plaque or thrombus — defined in verification research as diffuse pathology <2 mm in thickness. This is a thickness-based threshold rather than the circumference-based mild/moderate/severe scale used elsewhere in this app, so assess it directly rather than relying on the dropdown above.",
     ],
     sources: [
       { label: "FDA PMA P100021 supplement S063 — Endurant II/IIs IFU", url: "https://www.accessdata.fda.gov/cdrh_docs/pdf10/P100021S063D.pdf" },
       { label: "Medtronic — Endurant II Stent Graft System", url: "https://www.medtronic.com/en-us/healthcare-professionals/products/cardiovascular/aortic/aortic-stent-grafts/endurant-ii-stent-graft-system.html" },
+      { label: "Medtronic — Endurant II/IIs sizing sheet", url: "https://www.medtronic.com/content/dam/medtronic-com/products/cardiovascular/aortic-stent-graft-products/endurant/documents/endurant-ii-sizing-sheet-us.pdf" },
     ],
     notes: "Widely used current-generation device with a long track record (ENGAGE post-approval study).",
     dataConfidenceNote:
-      "Moderate-high confidence for neck diameter/length/angle-tier and iliac diameter/length figures (corroborated across multiple searches); low confidence / not found for the calcification/thrombus limit and exact access-vessel minimum diameter. Verify before clinical use.",
+      "High confidence for neck diameter/length/angle-tier, iliac diameter/length, and access-vessel figures (corroborated across a follow-up verification pass, which also corrected the neck diameter minimum from an earlier draft value of 16 mm to the confirmed 19 mm). Moderate confidence for the calcification/thrombus threshold (found, but its exact numeric definition — <2 mm thickness — doesn't map cleanly onto this app's circumference-based scale; see note above). Verify before clinical use.",
     safetyAlert: null,
   },
   {
@@ -158,14 +166,14 @@ export const DEVICES: Device[] = [
     },
     otherCriteria: [
       "Should not be positioned across an aortic bifurcation <20 mm in diameter, or into a common iliac artery <8 mm (outer-to-outer) diameter — pre-existing stenosis in this range increases risk of graft-limb occlusion.",
-      "Suprarenal angulation figure (45°) may reflect blended Zenith Flex / Zenith Alpha search content (shared platform heritage) — verify against the current Zenith Flex IFU specifically.",
+      "The 60°/45° infrarenal/suprarenal angle figures were reproduced in a follow-up verification search, phrased specifically as \"infrarenal aortic segment <60° relative to the long axis of the aneurysm... <45° relative to the axis of the suprarenal aorta.\" The same search also surfaced a stricter >45°/>45° angulation contraindication, but that figure traced to a Zenith Fenestrated graft IFU document (a different, more complex device outside this app's scope) rather than Zenith Flex — excluded here as a likely mismatch.",
     ],
     sources: [
       { label: "Cook Medical — Zenith Flex AAA Endovascular Graft", url: "https://www.cookmedical.com/aortic-intervention/zenith-home/zenith-flex-aaa-endovascular-graft/" },
     ],
     notes: "Remains an active Cook Medical product alongside the newer, lower-profile Zenith Alpha as of 2024–2025.",
     dataConfidenceNote:
-      "Moderate confidence: neck diameter/length and access-sheath figures corroborated across multiple sources; suprarenal angle, calcification/thrombus limit, and percutaneous-access status are lower confidence and unconfirmed. Verify before clinical use.",
+      "Moderate-high confidence for neck diameter/length, angle, and access-sheath figures (60°/45° angle reproduced on verification); calcification/thrombus limit and percutaneous-access status remain unconfirmed. Verify before clinical use.",
     safetyAlert: null,
   },
   {
@@ -194,6 +202,7 @@ export const DEVICES: Device[] = [
     otherCriteria: [
       "Should not be positioned across an aortic bifurcation <20 mm in diameter, or into a common iliac artery <8 mm (outer-to-outer) diameter.",
       "Circumferential thrombus and/or calcification at the sealing zone, and vessels that are significantly calcified, occlusive, tortuous, or thrombus-lined, are noted as IFU caution factors without a stated numeric cutoff found during research.",
+      "A follow-up verification search surfaced a conflicting infrarenal-angle figure of 10° for Zenith Alpha, inconsistent with the rest of the evidence (other Zenith-family devices, and this device's own shared-platform heritage with Zenith Flex, support ~60°) and with real-world outcome literature describing IFU violations specifically at necks angulated >60°. That 10° figure was treated as unreliable/likely a search misattribution and not adopted — the 60°/45° angle figures above are carried over from Zenith Flex on the assumption of a shared angulation envelope, not independently confirmed for Alpha specifically.",
     ],
     sources: [
       { label: "Cook Medical IFU portal", url: "https://ifu.cookmedical.com/" },
@@ -201,7 +210,7 @@ export const DEVICES: Device[] = [
     ],
     notes: "Current low-profile Cook AAA device; 2-year ZEPHYR US/Canada post-market registry data published 2024–2025 support ongoing active commercial use.",
     dataConfidenceNote:
-      "Moderate confidence: core neck/iliac sizing figures corroborated across multiple sources; calcification/thrombus criteria and percutaneous-access status are qualitative/unconfirmed. Verify before clinical use.",
+      "Moderate confidence: core neck/iliac sizing figures corroborated across multiple sources; the infrarenal/suprarenal angle figures are assumed shared with Zenith Flex but not independently confirmed for Alpha (see note on a rejected conflicting figure below); calcification/thrombus criteria and percutaneous-access status remain qualitative/unconfirmed. Verify before clinical use.",
     safetyAlert: null,
   },
   {
@@ -222,7 +231,7 @@ export const DEVICES: Device[] = [
       iliacSealLengthMinMm: 15,
       accessVesselMinDiameterMm: null,
       accessVesselMinDiameterNotes:
-        "IFU states only that adequate iliac/femoral access compatible with the required delivery systems is needed; no explicit mm/French figure was located during research.",
+        "IFU states only that adequate iliac/femoral access compatible with the required delivery systems is needed; no explicit mm/French figure was located across two rounds of research (including a follow-up verification pass specifically targeting this field).",
       percutaneousAccessCleared: null,
       tortuosityNotes: null,
     },
@@ -266,16 +275,18 @@ export const DEVICES: Device[] = [
       "Unibody design: aortic length must be ≥1.0 cm longer than the chosen bifurcated body length.",
       "Distal common iliac fixation site angle must be ≤90° relative to the aortic bifurcation.",
       "At least one hypogastric (internal iliac) artery must be preservable.",
-      "A neck calcification/thrombus threshold could not be confirmed specifically for AFX2 during automated research — a figure found in search results (thrombus >8 mm thickness, assessed 7 mm below the lowest renal artery) closely matches Ovation Alto's published criterion and may be a research cross-reference error rather than an AFX2-specific figure. Verify directly against the current AFX2 IFU.",
+      "A neck calcification/thrombus threshold could not be fully confirmed specifically for AFX2. A figure (lack of significant thrombus >8 mm thick, and lack of significant calcification, both at the level 7 mm below the inferior renal artery, with conicity <10% and inner-wall diameter 16–30 mm at that level) was reproduced in two follow-up verification searches, sourced to Endologix's own AFX2 Specification Sheet / Quick Reference Guide — but its diameter figures (16–30 mm) numerically match Ovation Alto's published neck criteria almost exactly, which could mean either that Endologix uses a shared \"aortic sealing zone\" assessment methodology across its AAA portfolio (plausible, since both are Endologix products), or that search results are still blending content from adjacent product pages. Not adopted as a hard numeric criterion above pending direct primary-source confirmation — verify against the current AFX2 IFU or Quick Reference Guide.",
     ],
     sources: [
       { label: "Endologix — AFX2", url: "https://endologix.com/aaa/afx2/" },
       { label: "Endologix — 2024 AFX2 Annual Clinical Update", url: "https://endologix.com/wp-content/uploads/2024/11/2024-AFX2-Annual-Clinical-Update.pdf" },
       { label: "FDA safety communication referencing AFX2 labeling", url: "https://www.fda.gov/media/153648/download" },
+      { label: "Endologix — AFX2 Specification Sheet", url: "https://endologix.com/wp-content/uploads/2024/05/AFX2-Specification-Sheet-MM1111-ALL-Rev-04.pdf" },
+      { label: "Endologix — AFX2 Quick Reference Guide", url: "https://endologix.com/wp-content/uploads/2023/06/AFX2-QuickRefGuide-MM2612.pdf" },
     ],
     notes: "Unibody, aortic-bifurcation-anchored design, distinct from the suprarenal-fixation modular systems in the rest of this list.",
     dataConfidenceNote:
-      "Moderate confidence for neck/iliac sizing and access-vessel figures; low confidence for the calcification/thrombus criterion specifically (see additional IFU considerations above). Verify before clinical use.",
+      "High confidence for neck diameter/length/angle, iliac diameter/length, and access-vessel figures — independently reproduced across two follow-up verification searches against Endologix's own AFX2 spec sheet and quick reference guide. Low confidence for the calcification/thrombus criterion specifically (see additional IFU considerations above). Verify before clinical use.",
     safetyAlert:
       "FDA issued Class I recalls (2020) for AFX/AFX2 proximal and limb-extension components, and safety communications in January 2022 and December 2022 regarding an increased risk of Type III endoleak with AFX-platform devices, particularly earlier graft-material configurations (AFX with Strata, discontinued 2014; recalled 2016). Updated AFX2 labeling addressing this risk was approved in December 2022, and FDA noted limited long-term follow-up data for the current configuration. Review current FDA safety communications and long-term outcome data before selecting this device.",
   },
@@ -308,16 +319,17 @@ export const DEVICES: Device[] = [
       "Sealing occurs at the polymer ring positioned ~7 mm below the lowest renal artery; the device does not use a distinct suprarenal fixation stent, so no separate suprarenal-angle criterion applies.",
       "No significant calcification and no thrombus >8 mm thick at any point along the aortic circumference, assessed at the level 7 mm below the lowest renal artery (the polymer sealing-ring site).",
       "Iliac limbs available in 7 distal diameters (10–28 mm) and 5 lengths (80–160 mm), offering broad iliac-fit flexibility.",
-      "A secondary source reported a conflicting iliac seal diameter range (8–25 mm) versus the 8–20 mm figure used above — verify against the current IFU.",
+      "An initial research pass flagged a conflicting secondary iliac seal diameter range (8–25 mm); a follow-up verification search (including a peer-reviewed technical-characteristics article) reproduced the 8–20 mm figure used above and did not support 8–25 mm, so that conflict is considered resolved in favor of 8–20 mm.",
     ],
     sources: [
       { label: "FDA PMA P120006 supplement S031 — Alto IFU", url: "https://www.accessdata.fda.gov/cdrh_docs/pdf12/P120006S031C.pdf" },
       { label: "Endologix — Ovation Alto", url: "https://endologix.com/aaa/alto/" },
+      { label: "PMC — Technical Characteristics of the Ovation Alto for Challenging Anatomies", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10232035/" },
     ],
     notes:
       "Replaced Ovation iX in the US on October 31, 2020, after a Class I recall of Ovation iX related to polymer sealing-ring leak complications. Alto's design changes (repositioned sealing rings, integrated compliant balloon, longer contralateral leg) were intended to address this failure mode.",
     dataConfidenceNote:
-      "Moderate-high confidence for neck length/angle-tier and calcification/thrombus criteria; moderate confidence for iliac diameter range (a conflicting secondary figure exists) and access-vessel profile. Verify before clinical use.",
+      "High confidence for neck length/angle-tier and iliac diameter/length figures (the iliac diameter conflict noted in the initial research pass was resolved on verification). Moderate-high confidence for the calcification/thrombus criterion. Moderate confidence for the access-vessel profile (no explicit IFU minimum-diameter figure located). Verify before clinical use.",
     safetyAlert:
       "Ovation Alto's predecessor, Ovation iX, was subject to a Class I recall (discontinued in the US October 31, 2020) related to polymer sealing-ring leak complications, associated with reported deaths (5 deaths reported among ~12,763 units sold Aug 2015–May 2020). Alto was designed to address this failure mode — review current long-term outcome data before selecting this device.",
   },
@@ -329,14 +341,14 @@ export const DEVICES: Device[] = [
     criteria: {
       neckDiameterMinMm: 17,
       neckDiameterMaxMm: 31,
-      neckLengthMinMm: 10,
+      neckLengthMinMm: 15,
       infrarenalAngleMaxDeg: 60,
       suprarenalAngleMaxDeg: 60,
       neckLengthAngleTiers: null,
       neckCalcificationThrombusMax: null,
-      iliacSealDiameterMinMm: 7,
-      iliacSealDiameterMaxMm: 22,
-      iliacSealLengthMinMm: 15,
+      iliacSealDiameterMinMm: 9,
+      iliacSealDiameterMaxMm: 18,
+      iliacSealLengthMinMm: 10,
       accessVesselMinDiameterMm: 4.7,
       accessVesselMinDiameterNotes:
         "Delivery system outer diameter is 14 Fr (≈4.7 mm) — the lowest-profile access requirement among devices in this list, and INCRAFT's principal clinical differentiator for small or complex access vessels.",
@@ -346,16 +358,17 @@ export const DEVICES: Device[] = [
     },
     otherCriteria: [
       "Minimum overall AAA treatment length (proximal to distal landing) ≥128 mm.",
-      "Secondary sources reported conflicting figures versus the primary values used above: neck diameter 'up to 27 mm' with no clearly stated minimum, neck length minimum of 15 mm (vs. 10 mm used here), and iliac seal diameter 9–18 mm (vs. 7–22 mm used here). These could not be reconciled during automated research — verify against the current IFU before use.",
+      "The neck diameter upper limit appears to have expanded over the device's history: the original European INNOVATION feasibility study (2010–2011, n=60) enrolled necks of roughly 20–27 mm diameter and ≥15 mm length; a follow-up verification search explicitly described current US IFU documentation as allowing up to 31 mm, expanded from an earlier 27 mm figure. Neck length (≥15 mm) and iliac seal diameter (9–18 mm, length >10 mm) were reproduced consistently across two to three independent searches in this verification pass and are now used as the primary figures above, superseding an initial research pass that had instead used 10 mm neck length and 7–22 mm iliac diameter — those earlier figures are not well-attested and have been dropped.",
     ],
     sources: [
       { label: "FDA PMA P150002 approval order", url: "https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150002C.pdf" },
       { label: "Cordis — INCRAFT AAA Stent Graft System", url: "https://cordis.com/emea/products/peripheral-interventions/evar/aaa-stent-graft-systems/incraft-aaa-stent-graft-system" },
+      { label: "Journal of Vascular Surgery — INCRAFT AAA Stent Graft safety and effectiveness", url: "https://www.jvascsurg.org/article/S0741-5214(14)01118-5/fulltext" },
     ],
     notes:
       "Confirmed as an active, commercially available Cordis product via a company web page dated February 2026; used in current published case series. No evidence found of US market withdrawal.",
     dataConfidenceNote:
-      "Moderate confidence: core figures found with explicit IFU-style phrasing, but neck-diameter and iliac-diameter ranges each have a conflicting secondary figure that could not be reconciled during automated research. Verify before clinical use.",
+      "Moderate-high confidence: neck length and iliac diameter/length figures were reproduced consistently across a follow-up verification pass and replaced less-attested figures from the initial research. Neck diameter range (17–31 mm) is understood to be the current, expanded IFU envelope, distinct from the device's earlier, narrower trial-era criteria (~20–27 mm) — verify against the current IFU before use.",
     safetyAlert: null,
   },
 ];
